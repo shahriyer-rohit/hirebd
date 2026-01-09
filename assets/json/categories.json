@@ -1,0 +1,13 @@
+[
+  { "id": "c1", "name": "Home Cleaning", "icon": "assets/images/cleaning.png", "color": "#FFB6C1" },
+  { "id": "c2", "name": "Plumbing", "icon": "assets/images/plumbing.png", "color": "#AED581" },
+  { "id": "c3", "name": "Electrical", "icon": "assets/images/electrical.png", "color": "#FFD54F" },
+  { "id": "c4", "name": "Carpenter", "icon": "asset/images/carpentry.png", "color": "#90CAF9" },
+  { "id": "c5", "name": "Painter", "icon": "asset/images/painter.png", "color": "#F48FB1" },
+  { "id": "c6", "name": "AC Repair", "icon": "assets/images/ac.png", "color": "#B39DDB" },
+  { "id": "c7", "name": "Tutor", "icon": "assets/images/tutor.png", "color": "#FFE082" },
+  { "id": "c8", "name": "Event Services", "icon": "assets/images/event.png", "color": "#80CBC4" },
+  { "id": "c9", "name": "Vehicle Repair", "icon": "assets/images/vehicle.png", "color": "#FFAB91" },
+  { "id": "c10", "name": "Emergency Help", "icon": "assets/images/emergency.png", "color": "#EF9A9A" }
+]
+

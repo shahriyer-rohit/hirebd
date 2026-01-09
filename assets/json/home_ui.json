@@ -1,0 +1,18 @@
+{
+  "type": "column",
+  "children": [
+    { "type": "search" },
+    { "type": "text", "value": "Categories", "style": "title" },
+    { "type": "grid", "crossAxisCount": 2, "items": [
+      { "id": "c1", "title": "Plumbing", "icon": "wrench" },
+      { "id": "c2", "title": "Electrician", "icon": "bolt" },
+      { "id": "c3", "title": "Cleaning", "icon": "broom" },
+      { "id": "c4", "title": "Carpentry", "icon": "hammer" }
+    ]},
+    { "type": "text", "value": "Featured Providers", "style": "title" },
+    { "type": "list", "items": [
+      { "id": "p1", "name": "A1 Plumbing", "category": "Plumbing", "location": "Dhaka", "rating": 4.6 },
+      { "id": "p2", "name": "Bright Spark Electrics", "category": "Electrician", "location": "Chittagong", "rating": 4.4 }
+    ]}
+  ]
+}

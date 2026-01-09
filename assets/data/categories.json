@@ -1,0 +1,6 @@
+[
+  { "id": "plumbing", "name": "Plumbing" },
+  { "id": "electrical", "name": "Electrical" },
+  { "id": "cleaning", "name": "Cleaning" },
+  { "id": "painting", "name": "Painting" }
+]

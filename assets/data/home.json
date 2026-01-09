@@ -1,0 +1,24 @@
+{
+  "layout": [
+    { "type": "hero", "title": "Welcome to DailyFix Pro", "subtitle": "Find vetted local professionals for home services" },
+    {
+      "type": "grid",
+      "items": [
+        { "id": "plumbing", "name": "Plumbing" },
+        { "id": "electrical", "name": "Electrical" },
+        { "id": "cleaning", "name": "Cleaning" },
+        { "id": "painting", "name": "Painting" },
+        { "id": "carpentry", "name": "Carpentry" },
+        { "id": "ac", "name": "AC Repair" }
+      ]
+    },
+    {
+      "type": "list",
+      "title": "Top providers",
+      "items": [
+        { "id": "p1", "name": "Star Fixers", "rating": 4.8, "price": "250" },
+        { "id": "p2", "name": "HomeCare Pro", "rating": 4.6, "price": "200" }
+      ]
+    }
+  ]
+}

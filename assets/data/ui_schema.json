@@ -1,0 +1,19 @@
+{
+  "components": {
+    "home": {
+      "type": "screen",
+      "layout": [
+        { "type": "hero", "title": "Welcome to DailyFix Pro", "subtitle": "Tap a category to explore providers" },
+        { "type": "grid", "items_key": "categories" }
+      ]
+    },
+    "provider_detail": {
+      "type": "screen",
+      "layout": [
+        { "type": "card", "fields": ["name","rating","price"] },
+        { "type": "button", "text": "Book", "action": "navigate:/booking" }
+      ]
+    }
+  },
+  "notes": "This schema demonstrates how screens can be declared. Use keys like 'grid', 'list', 'card' to render elements via the JsonRenderer. Actions map to local routes."
+}

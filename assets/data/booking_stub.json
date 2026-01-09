@@ -1,0 +1,8 @@
+{
+  "steps": [
+    { "id": "select_package", "description": "Select a package or milestone for the service." },
+    { "id": "review", "description": "Review your selection and booking details." },
+    { "id": "confirm", "description": "Confirm booking and proceed to mock payment." }
+  ],
+  "prices": { "basic": 150, "standard": 250, "premium": 400 }
+}

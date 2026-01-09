@@ -1,0 +1,5 @@
+[
+  { "id": "p1", "name": "A1 Plumbing", "category": "Plumbing", "location": "Dhaka", "rating": 4.6 },
+  { "id": "p2", "name": "Bright Spark Electrics", "category": "Electrician", "location": "Chittagong", "rating": 4.4 },
+  { "id": "p3", "name": "Clean Sweep", "category": "Cleaning", "location": "Sylhet", "rating": 4.7 }
+]

@@ -1,0 +1,17 @@
+[
+  { "id": "p1", "name": "A1 Home Care", "serviceName": "Home Cleaning", "categoryId": "c1", "location": "Dhaka", "rating": 4.6, "startingPrice": 250.0, "isVerified": true },
+  { "id": "p2", "name": "PlumbRight", "serviceName": "Plumbing Services", "categoryId": "c2", "location": "Dhaka", "rating": 4.4, "startingPrice": 300.0, "isVerified": true },
+  { "id": "p3", "name": "SparkElect", "serviceName": "Electrical Repair", "categoryId": "c3", "location": "Chittagong", "rating": 4.5, "startingPrice": 350.0, "isVerified": false },
+  { "id": "p4", "name": "WoodWorks", "serviceName": "Carpentry", "categoryId": "c4", "location": "Sylhet", "rating": 4.3, "startingPrice": 400.0, "isVerified": false },
+  { "id": "p5", "name": "ColorSplash", "serviceName": "House Painting", "categoryId": "c5", "location": "Dhaka", "rating": 4.2, "startingPrice": 500.0, "isVerified": true },
+  { "id": "p6", "name": "CoolAir Tech", "serviceName": "AC Repair", "categoryId": "c6", "location": "Rajshahi", "rating": 4.7, "startingPrice": 600.0, "isVerified": true },
+  { "id": "p7", "name": "TutorTime", "serviceName": "Private Tutor", "categoryId": "c7", "location": "Khulna", "rating": 4.8, "startingPrice": 200.0, "isVerified": false },
+  { "id": "p8", "name": "EventPros", "serviceName": "Event Management", "categoryId": "c8", "location": "Dhaka", "rating": 4.1, "startingPrice": 1500.0, "isVerified": true },
+  { "id": "p9", "name": "AutoFix", "serviceName": "Vehicle Repair", "categoryId": "c9", "location": "Chittagong", "rating": 4.0, "startingPrice": 700.0, "isVerified": false },
+  { "id": "p10", "name": "RapidHelp", "serviceName": "Emergency Assistance", "categoryId": "c10", "location": "Dhaka", "rating": 4.9, "startingPrice": 1200.0, "isVerified": true },
+  { "id": "p11", "name": "CleanQuick", "serviceName": "Home Cleaning", "categoryId": "c1", "location": "Barisal", "rating": 4.3, "startingPrice": 220.0, "isVerified": false },
+  { "id": "p12", "name": "FixIt Plumbing", "serviceName": "Plumbing Services", "categoryId": "c2", "location": "Sylhet", "rating": 4.0, "startingPrice": 280.0, "isVerified": false },
+  { "id": "p13", "name": "BrightLight Electrics", "serviceName": "Electrical Repair", "categoryId": "c3", "location": "Dhaka", "rating": 4.6, "startingPrice": 360.0, "isVerified": true },
+  { "id": "p14", "name": "HandyCarpentry", "serviceName": "Carpentry", "categoryId": "c4", "location": "Khulna", "rating": 4.2, "startingPrice": 420.0, "isVerified": false },
+  { "id": "p15", "name": "PainterPro", "serviceName": "House Painting", "categoryId": "c5", "location": "Rajshahi", "rating": 4.5, "startingPrice": 480.0, "isVerified": true }
+]

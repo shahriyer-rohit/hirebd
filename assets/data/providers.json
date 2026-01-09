@@ -1,0 +1,5 @@
+[
+  { "id": "p1", "name": "Star Fixers", "rating": 4.8, "price": 250, "categories": ["plumbing"], "services": ["Fix leak", "Install tap"], "gallery": [] },
+  { "id": "p2", "name": "HomeCare Pro", "rating": 4.6, "price": 200, "categories": ["cleaning"], "services": ["Deep clean", "Carpet clean"], "gallery": [] },
+  { "id": "p3", "name": "Electric Experts", "rating": 4.7, "price": 220, "categories": ["electrical"], "services": ["Wiring", "Switch replacement"], "gallery": [] }
+]

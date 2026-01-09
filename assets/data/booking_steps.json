@@ -1,0 +1,5 @@
+[
+  { "id": "select_package", "description": "Select a package for your service: Basic / Standard / Premium." },
+  { "id": "schedule", "description": "Choose date & time for the visit." },
+  { "id": "review", "description": "Review booking and confirm." }
+]
