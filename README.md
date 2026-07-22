@@ -1,182 +1,162 @@
 # DailyFix Pro
 
-> A modern service marketplace mobile application built with Flutter and GetX state management.
- 
+DailyFix Pro is a simple Flutter service marketplace app. Users can browse service categories, search providers, view provider details, post jobs, book services, and manage a basic profile.
 
-## 📱 Overview
+The project is intentionally beginner-friendly. It uses plain Flutter widgets, `Navigator`, local sample data, and `setState()`.
 
-DailyFix Pro is a comprehensive service marketplace application that connects service seekers with professional service providers. The app features a clean, intuitive UI with smooth animations and optimized performance.
+## Features
 
-## ✨ Features
+- Login, signup, and guest demo mode
+- Home screen with categories and provider search
+- Service detail screen before posting a job
+- Provider list and provider profile screens
+- Favorite provider button
+- Booking form with date and time selection
+- Post job form
+- My Jobs screen with pending and accepted tabs
+- Job detail screen with complete/contact actions
+- User profile edit screen
 
-- **Service Discovery** – Browse categories and find service providers
-- **Provider Profiles** – View detailed provider information, ratings, and reviews
-- **Job Posting** – Post service requests with specifications
-- **Booking System** – Book services with flexible scheduling
-- **User Profiles** – Manage account settings and preferences
-- **Search & Filter** – Find services quickly with smart search
+## Tech Stack
 
-## 🏗️ Architecture
+- Flutter SDK
+- Dart
+- Material Design
+- Navigator routes
+- StatefulWidget and StatelessWidget
+- setState()
+- Local sample data
 
-```
+## Project Structure
+
+```text
 lib/
-├── bindings/          # GetX dependency injection
-├── controllers/       # GetX state controllers
-├── core/              # Theme, constants
-├── models/            # Data models
-├── screens/           # UI screens
-├── services/          # Data services
-└── widgets/           # Reusable components
+  main.dart
+  core/
+    theme.dart
+  models/
+    category_model.dart
+    job_model.dart
+    provider_model.dart
+    user_model.dart
+  screens/
+    auth/
+    booking/
+    category/
+    home/
+    job/
+    jobs/
+    profile/
+    provider/
+  utils/
+    sample_data.dart
+  widgets/
+    asset_image.dart
+    common_widgets.dart
+    job_card.dart
+    profile_header.dart
+    provider_card.dart
+    skeleton_loader.dart
+    social_login_button.dart
 ```
 
-### State Management
+## Demo Login
 
-The app uses **GetX** for reactive state management:
+```text
+Email: demo@dailyfix.com
+Password: 123456
+```
 
-| Controller | Purpose |
-|------------|---------|
-| `HomeController` | Categories, providers, loading state |
-| `CategoryController` | Category filtering and selection |
-| `ProviderController` | Provider details and selection |
-| `SearchController` | Search queries and results |
-| `AuthController` | Authentication state |
+You can also use the Skip button on the login screen.
 
-## 🚀 Getting Started
+## Getting Started
 
-### Prerequisites
-
-- Flutter SDK 3.10+
-- Dart 3.0+
-- Android Studio / VS Code
-- Android SDK (for Android builds)
-- Xcode (for iOS builds, macOS only)
-
-### Installation
+Install dependencies:
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-username/hire_bd.git
-cd hire_bd
-
-# Install dependencies
 flutter pub get
+```
 
-# Run the app
+Run the app:
+
+```bash
 flutter run
 ```
 
-### Running on Different Platforms
+Run on Chrome:
 
 ```bash
-# Android
-flutter run -d android
-
-# iOS (macOS only)
-flutter run -d ios
-
-# Web
 flutter run -d chrome
-
-# Windows
-flutter run -d windows
 ```
 
-## 📂 Data Structure
-
-The app uses local JSON files for data:
-
-| File | Description |
-|------|-------------|
-| `assets/json/categories.json` | Service categories |
-| `assets/json/providers.json` | Provider listings |
-| `assets/json/services.json` | Service definitions |
-
-## 🎨 UI Components
-
-- **RobustImage** – Optimized image loading with caching
-- **ProviderCard** – Reusable provider display card
-- **ProfileHeader** – User profile header widget
-- **SocialLoginButton** – Social authentication buttons
-
-## 🔧 Configuration
-
-### Theme Customization
-
-Edit `lib/core/theme.dart` to customize:
-
-- Primary/accent colors
-- Typography
-- Button styles
-- Input decorations
-
-## 📝 Demo Credentials
-
-| Field | Value |
-|-------|-------|
-| Email | `demo@test.com` |
-| Password | `password` |
-
-## 🛠️ Development
-
-### Code Quality
+Analyze the code:
 
 ```bash
-# Analyze code
 flutter analyze
-
-# Format code
-dart format lib/
-
-# Run tests
-flutter test
 ```
 
-### Build Release
+Format the code:
 
 ```bash
-# Android APK
-flutter build apk --release
-
-# Android App Bundle
-flutter build appbundle --release
-
-# iOS
-flutter build ios --release
+dart format lib
 ```
 
-## 📦 Dependencies
+Build for web:
 
-| Package | Version | Purpose |
-|---------|---------|---------|
-| `get` | ^4.7.3 | State management & navigation |
-| `shared_preferences` | ^2.3.3 | Local storage |
-| `path_provider` | ^2.1.0 | File system access |
+```bash
+flutter build web
+```
 
-## 🗺️ Roadmap
+Build Android APK:
 
-- [ ] Backend API integration
-- [ ] Push notifications
-- [ ] Payment gateway
-- [ ] Real-time chat
-- [ ] Location-based services
-- [ ] Multi-language support
+```bash
+flutter build apk --release
+```
 
-## 📄 License
+## Data
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+The app currently uses local sample data from:
 
-## 🤝 Contributing
+```text
+lib/utils/sample_data.dart
+```
 
-Contributions are welcome! Please read our contributing guidelines before submitting PRs.
+No API, database, Firebase, repository layer, or state management package is used.
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+## Upload To GitHub
 
----
+Run these commands from the project folder.
 
-<p align="center">
-  Made with ❤️ using Flutter
-</p>
+If this is a new repository:
+
+```bash
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY_NAME.git
+git push -u origin main
+```
+
+If the repository already exists locally:
+
+```bash
+git status
+git add .
+git commit -m "Update Flutter project"
+git push
+```
+
+If the remote is not connected yet:
+
+```bash
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY_NAME.git
+git push -u origin main
+```
+
+Before pushing, check what will be uploaded:
+
+```bash
+git status
+git diff --stat
+```

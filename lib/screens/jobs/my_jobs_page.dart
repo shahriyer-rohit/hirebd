@@ -1,13 +1,10 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:hire_bd/models/job_model.dart';
 import 'package:hire_bd/models/category_model.dart';
 import 'package:hire_bd/models/provider_model.dart';
-import 'package:hire_bd/services/storage_service.dart';
+import 'package:hire_bd/utils/sample_data.dart';
 import '../../widgets/job_card.dart';
 
-/// My Jobs dashboard with pending and accepted jobs tabs
 class MyJobsPage extends StatefulWidget {
   const MyJobsPage({Key? key}) : super(key: key);
 
@@ -18,18 +15,11 @@ class MyJobsPage extends StatefulWidget {
 class _MyJobsPageState extends State<MyJobsPage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  List<JobModel> _pendingJobs = [];
-  List<JobModel> _acceptedJobs = [];
-  List<CategoryModel> _categories = [];
-  List<ProviderModel> _providers = [];
-  bool _isLoading = true;
-  String _currentUserId = 'default_user';
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
-    _loadData();
   }
 
   @override
@@ -38,57 +28,20 @@ class _MyJobsPageState extends State<MyJobsPage>
     super.dispose();
   }
 
-  Future<void> _loadData() async {
-    setState(() => _isLoading = true);
+  List<JobModel> get pendingJobs {
+    return jobs.where((job) => job.status == 'pending').toList();
+  }
 
-    try {
-      // Load categories and providers from JSON
-      final catRaw = await rootBundle.loadString('assets/json/categories.json');
-      final provRaw = await rootBundle.loadString('assets/json/providers.json');
-
-      _categories = (jsonDecode(catRaw) as List<dynamic>)
-          .map((e) => CategoryModel.fromMap(e as Map<String, dynamic>))
-          .toList();
-
-      _providers = (jsonDecode(provRaw) as List<dynamic>)
-          .map((e) => ProviderModel.fromMap(e as Map<String, dynamic>))
-          .toList();
-
-      // Load jobs from storage
-      final currentUser = StorageService.getCurrentUser();
-      if (currentUser != null) {
-        _currentUserId = currentUser.id;
-        _pendingJobs = StorageService.getPendingJobs(_currentUserId);
-        _acceptedJobs = StorageService.getAcceptedJobs(_currentUserId);
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error loading jobs: $e')));
-      }
-    }
-
-    if (mounted) {
-      setState(() => _isLoading = false);
-    }
+  List<JobModel> get acceptedJobs {
+    return jobs.where((job) => job.status == 'accepted' || job.status == 'completed').toList();
   }
 
   CategoryModel? _getCategoryById(String categoryId) {
-    try {
-      return _categories.firstWhere((cat) => cat.id == categoryId);
-    } catch (e) {
-      return null;
-    }
+    return findCategory(categoryId);
   }
 
   ProviderModel? _getProviderById(String? providerId) {
-    if (providerId == null) return null;
-    try {
-      return _providers.firstWhere((prov) => prov.id == providerId);
-    } catch (e) {
-      return null;
-    }
+    return findProvider(providerId);
   }
 
   Future<void> _deleteJob(JobModel job) async {
@@ -111,8 +64,9 @@ class _MyJobsPageState extends State<MyJobsPage>
     );
 
     if (confirmed == true) {
-      await StorageService.deleteJob(job.id);
-      _loadData();
+      setState(() {
+        jobs.remove(job);
+      });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Job deleted successfully')),
@@ -121,10 +75,10 @@ class _MyJobsPageState extends State<MyJobsPage>
     }
   }
 
-  Future<void> _markAsCompleted(JobModel job) async {
-    final updatedJob = job.copyWith(status: 'completed');
-    await StorageService.updateJob(updatedJob);
-    _loadData();
+  void _markAsCompleted(JobModel job) {
+    setState(() {
+      job.status = 'completed';
+    });
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -178,7 +132,7 @@ class _MyJobsPageState extends State<MyJobsPage>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text('Pending'),
-                  if (_pendingJobs.isNotEmpty) ...[
+                  if (pendingJobs.isNotEmpty) ...[
                     const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -190,7 +144,7 @@ class _MyJobsPageState extends State<MyJobsPage>
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        '${_pendingJobs.length}',
+                        '${pendingJobs.length}',
                         style: const TextStyle(fontSize: 12),
                       ),
                     ),
@@ -203,7 +157,7 @@ class _MyJobsPageState extends State<MyJobsPage>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text('Accepted'),
-                  if (_acceptedJobs.isNotEmpty) ...[
+                  if (acceptedJobs.isNotEmpty) ...[
                     const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -215,7 +169,7 @@ class _MyJobsPageState extends State<MyJobsPage>
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        '${_acceptedJobs.length}',
+                        '${acceptedJobs.length}',
                         style: const TextStyle(fontSize: 12),
                       ),
                     ),
@@ -226,17 +180,17 @@ class _MyJobsPageState extends State<MyJobsPage>
           ],
         ),
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : TabBarView(
-              controller: _tabController,
-              children: [_buildPendingJobsTab(), _buildAcceptedJobsTab()],
-            ),
+      body: TabBarView(
+        controller: _tabController,
+        children: [_buildPendingJobsTab(), _buildAcceptedJobsTab()],
+      ),
     );
   }
 
   Widget _buildPendingJobsTab() {
-    if (_pendingJobs.isEmpty) {
+    final currentJobs = pendingJobs;
+
+    if (currentJobs.isEmpty) {
       return _buildEmptyState(
         icon: Icons.work_outline,
         title: 'No Pending Jobs',
@@ -248,12 +202,12 @@ class _MyJobsPageState extends State<MyJobsPage>
     }
 
     return RefreshIndicator(
-      onRefresh: _loadData,
+      onRefresh: () async => setState(() {}),
       child: ListView.builder(
         padding: const EdgeInsets.only(top: 16, bottom: 80),
-        itemCount: _pendingJobs.length,
+        itemCount: currentJobs.length,
         itemBuilder: (context, index) {
-          final job = _pendingJobs[index];
+          final job = currentJobs[index];
           final category = _getCategoryById(job.categoryId);
 
           return JobCard(
@@ -262,7 +216,7 @@ class _MyJobsPageState extends State<MyJobsPage>
             onTap: () {
               Navigator.of(
                 context,
-              ).pushNamed('/job-detail', arguments: job.toMap());
+              ).pushNamed('/job-detail', arguments: job);
             },
             onEdit: () => _editJob(job),
             onDelete: () => _deleteJob(job),
@@ -273,7 +227,9 @@ class _MyJobsPageState extends State<MyJobsPage>
   }
 
   Widget _buildAcceptedJobsTab() {
-    if (_acceptedJobs.isEmpty) {
+    final currentJobs = acceptedJobs;
+
+    if (currentJobs.isEmpty) {
       return _buildEmptyState(
         icon: Icons.check_circle_outline,
         title: 'No Accepted Jobs',
@@ -282,12 +238,12 @@ class _MyJobsPageState extends State<MyJobsPage>
     }
 
     return RefreshIndicator(
-      onRefresh: _loadData,
+      onRefresh: () async => setState(() {}),
       child: ListView.builder(
         padding: const EdgeInsets.only(top: 16, bottom: 80),
-        itemCount: _acceptedJobs.length,
+        itemCount: currentJobs.length,
         itemBuilder: (context, index) {
-          final job = _acceptedJobs[index];
+          final job = currentJobs[index];
           final category = _getCategoryById(job.categoryId);
           final provider = _getProviderById(job.acceptedProviderId);
 
@@ -299,7 +255,7 @@ class _MyJobsPageState extends State<MyJobsPage>
             onTap: () {
               Navigator.of(
                 context,
-              ).pushNamed('/job-detail', arguments: job.toMap());
+              ).pushNamed('/job-detail', arguments: job);
             },
             onContact: _contactProvider,
             onComplete: job.status != 'completed'
@@ -362,3 +318,4 @@ class _MyJobsPageState extends State<MyJobsPage>
     );
   }
 }
+

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hire_bd/services/storage_service.dart';
+import 'package:hire_bd/models/user_model.dart';
+import 'package:hire_bd/utils/sample_data.dart';
 
-/// Simple local signup screen. Stores credentials locally using LocalDB.
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
 
@@ -45,7 +45,18 @@ class _SignupPageState extends State<SignupPage> {
               ElevatedButton(
                 onPressed: () async {
                   if (_formKey.currentState?.validate() ?? false) {
-                    await StorageService.registerUser(name: _name.text.trim(), contact: _contact.text.trim(), password: _password.text, role: _role);
+                    final user = UserModel(
+                      id: DateTime.now().microsecondsSinceEpoch.toString(),
+                      name: _name.text.trim(),
+                      contact: _contact.text.trim(),
+                      password: _password.text,
+                      role: _role,
+                      userType: _role == 'provider' ? 'Service Provider' : 'Service Seeker',
+                    );
+
+                    users.add(user);
+                    currentUser = user;
+
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Registered locally')));
                     Navigator.of(context).pop();
                   }
@@ -59,3 +70,4 @@ class _SignupPageState extends State<SignupPage> {
     );
   }
 }
+

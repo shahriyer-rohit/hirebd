@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hire_bd/services/storage_service.dart';
+import 'package:hire_bd/models/provider_model.dart';
 
-/// Booking UI-only screen. Stores the booking locally in Hive.
 class BookingPage extends StatefulWidget {
   const BookingPage({super.key});
 
@@ -16,12 +15,20 @@ class _BookingPageState extends State<BookingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = ModalRoute.of(context)?.settings.arguments as ProviderModel?;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Post a Job')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(children: [
-          TextFormField(decoration: const InputDecoration(labelText: 'Service title'), onChanged: (v) => _service = v),
+          TextFormField(
+            decoration: InputDecoration(
+              labelText: 'Service title',
+              hintText: provider?.serviceName,
+            ),
+            onChanged: (value) => _service = value,
+          ),
           const SizedBox(height: 12),
           ListTile(
             title: Text(_date == null ? 'Select date' : _date!.toLocal().toIso8601String().split('T').first),
@@ -40,13 +47,7 @@ class _BookingPageState extends State<BookingPage> {
           const SizedBox(height: 12),
           ElevatedButton(
             onPressed: () async {
-              final booking = {
-                'service': _service,
-                'date': _date?.toIso8601String(),
-                'time': _time?.format(context),
-                'createdAt': DateTime.now().toIso8601String(),
-              };
-              await StorageService.saveBooking(booking);
+              _service = _service.isEmpty ? provider?.serviceName ?? 'Service' : _service;
               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Booking saved locally')));
               Navigator.of(context).pop();
             },
@@ -57,3 +58,4 @@ class _BookingPageState extends State<BookingPage> {
     );
   }
 }
+

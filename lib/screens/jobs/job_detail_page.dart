@@ -1,12 +1,9 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:hire_bd/models/job_model.dart';
 import 'package:hire_bd/models/category_model.dart';
 import 'package:hire_bd/models/provider_model.dart';
-import 'package:hire_bd/services/storage_service.dart';
+import 'package:hire_bd/utils/sample_data.dart';
 
-/// Detailed view of a job with provider information and actions
 class JobDetailPage extends StatefulWidget {
   const JobDetailPage({Key? key}) : super(key: key);
 
@@ -18,63 +15,21 @@ class _JobDetailPageState extends State<JobDetailPage> {
   JobModel? job;
   CategoryModel? category;
   ProviderModel? provider;
-  bool isLoading = true;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final args =
-        ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-    if (args != null) {
-      job = JobModel.fromMap(args);
-      _loadRelatedData();
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args is JobModel) {
+      job = args;
+      loadRelatedData();
     }
   }
 
-  Future<void> _loadRelatedData() async {
-    try {
-      // Load categories
-      final catRaw = await rootBundle.loadString('assets/json/categories.json');
-      final categories = (jsonDecode(catRaw) as List<dynamic>)
-          .map((e) => CategoryModel.fromMap(e as Map<String, dynamic>))
-          .toList();
-
-      category = categories.firstWhere(
-        (cat) => cat.id == job!.categoryId,
-        orElse: () =>
-            CategoryModel(id: '', name: 'Unknown', icon: '', color: ''),
-      );
-
-      // Load provider if job is accepted
-      if (job!.acceptedProviderId != null) {
-        final provRaw = await rootBundle.loadString(
-          'assets/json/providers.json',
-        );
-        final providers = (jsonDecode(provRaw) as List<dynamic>)
-            .map((e) => ProviderModel.fromMap(e as Map<String, dynamic>))
-            .toList();
-
-        provider = providers.firstWhere(
-          (prov) => prov.id == job!.acceptedProviderId,
-          orElse: () => ProviderModel(
-            id: '',
-            name: 'Unknown Provider',
-            serviceName: '',
-            categoryId: '',
-            location: '',
-            rating: 0,
-            startingPrice: 0,
-            isVerified: false,
-          ),
-        );
-      }
-    } catch (e) {
-      // Handle error silently
-    }
-
-    if (mounted) {
-      setState(() => isLoading = false);
-    }
+  void loadRelatedData() {
+    if (job == null) return;
+    category = findCategory(job!.categoryId);
+    provider = findProvider(job!.acceptedProviderId);
   }
 
   Color _getStatusColor() {
@@ -90,21 +45,18 @@ class _JobDetailPageState extends State<JobDetailPage> {
     }
   }
 
-  Future<void> _markAsCompleted() async {
+  void _markAsCompleted() {
     if (job == null) return;
 
-    final updatedJob = job!.copyWith(status: 'completed');
-    await StorageService.updateJob(updatedJob);
-
-    if (mounted) {
-      setState(() => job = updatedJob);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Job marked as completed!'),
-          backgroundColor: Colors.green,
-        ),
-      );
-    }
+    setState(() {
+      job!.status = 'completed';
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Job marked as completed!'),
+        backgroundColor: Colors.green,
+      ),
+    );
   }
 
   void _contactProvider() {
@@ -144,14 +96,11 @@ class _JobDetailPageState extends State<JobDetailPage> {
         elevation: 0,
         foregroundColor: Colors.white,
       ),
-      body: isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
+      body: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Status Badge
                   Center(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -159,7 +108,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.1),
+                        color: statusColor.withAlpha(26),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -174,7 +123,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Job Title
                   Text(
                     job!.title,
                     style: const TextStyle(
@@ -184,7 +132,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Job Info Cards
                   _buildInfoCard(
                     icon: Icons.category,
                     label: 'Category',
@@ -210,7 +157,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Description
                   const Text(
                     'Description',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -233,7 +179,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
                     ),
                   ),
 
-                  // Provider Info (if accepted)
                   if (provider != null) ...[
                     const SizedBox(height: 24),
                     const Text(
@@ -320,7 +265,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
 
                   const SizedBox(height: 32),
 
-                  // Action Buttons
                   if (job!.status == 'accepted') ...[
                     Row(
                       children: [
@@ -423,3 +367,4 @@ class _JobDetailPageState extends State<JobDetailPage> {
     }
   }
 }
+

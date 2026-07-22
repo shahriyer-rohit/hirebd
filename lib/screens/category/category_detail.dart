@@ -1,95 +1,57 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:hire_bd/controllers/category_controller.dart';
+import 'package:hire_bd/models/category_model.dart';
+import 'package:hire_bd/models/provider_model.dart';
+import 'package:hire_bd/utils/sample_data.dart';
 import '../../widgets/provider_card.dart';
 
-class CategoryDetailPage extends StatelessWidget {
-  const CategoryDetailPage({Key? key}) : super(key: key);
+class CategoryDetailPage extends StatefulWidget {
+  const CategoryDetailPage({super.key});
+
+  @override
+  State<CategoryDetailPage> createState() => _CategoryDetailPageState();
+}
+
+class _CategoryDetailPageState extends State<CategoryDetailPage> {
+  void openProvider(ProviderModel provider) {
+    Navigator.of(context).pushNamed('/provider', arguments: provider);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final CategoryController categoryController = Get.put(CategoryController());
-    
-    final args = Get.arguments as Map<String, dynamic>?;
-    final categoryId = args?['categoryId'] as String?;
-    final categoryName = args?['categoryName'] as String?;
-    final categoryColor = args?['categoryColor'] as String?;
-    
-    if (categoryId != null) {
-      categoryController.selectCategory(categoryId);
-    }
-
-    final color = _parseColor(categoryColor);
+    final category = ModalRoute.of(context)?.settings.arguments as CategoryModel?;
+    final color = parseColor(category?.color);
+    final visibleProviders = providers.where((provider) => provider.categoryId == category?.id).toList();
 
     return Scaffold(
       backgroundColor: Colors.grey.shade50,
       appBar: AppBar(
-        title: Text(categoryName ?? 'Category'),
+        title: Text(category?.name ?? 'Category'),
         backgroundColor: color,
         foregroundColor: Colors.white,
         elevation: 0,
       ),
       body: Column(
         children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(30),
-              ),
-            ),
-            child: Column(
-              children: [
-                const Icon(Icons.category, size: 64, color: Colors.white),
-                const SizedBox(height: 16),
-                Text(
-                  categoryName ?? 'Category',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Obx(() => Text(
-                      '${categoryController.filteredProviders.length} providers available',
-                      style: const TextStyle(color: Colors.white70),
-                    )),
-              ],
-            ),
-          ),
+          buildHeader(category, color, visibleProviders.length),
           Expanded(
-            child: Obx(() {
-              final providers = categoryController.filteredProviders;
-
-              if (providers.isEmpty) {
-                return const Center(
-                  child: Text('No providers found in this category'),
-                );
-              }
-
-              return ListView.builder(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                itemCount: providers.length,
-                itemBuilder: (context, index) {
-                  final provider = providers[index];
-                  return ProviderCard(
-                    provider: provider,
-                    onTap: () => Get.toNamed('/provider', arguments: provider.toMap()),
-                  );
-                },
-              );
-            }),
+            child: visibleProviders.isEmpty
+                ? const Center(child: Text('No providers found in this category'))
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    itemCount: visibleProviders.length,
+                    itemBuilder: (context, index) {
+                      final provider = visibleProviders[index];
+                      return ProviderCard(
+                        provider: provider,
+                        onTap: () => openProvider(provider),
+                      );
+                    },
+                  ),
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Get.toNamed('/post-job', arguments: {
-          'categoryId': categoryId,
-          'categoryName': categoryName,
-        }),
+        onPressed: () => Navigator.of(context).pushNamed('/post-job', arguments: category),
         backgroundColor: color,
         label: const Text('Post a Job'),
         icon: const Icon(Icons.add),
@@ -97,14 +59,49 @@ class CategoryDetailPage extends StatelessWidget {
     );
   }
 
-  static Color _parseColor(String? colorStr) {
-    if (colorStr == null || colorStr.isEmpty) return Colors.blue;
+  Widget buildHeader(CategoryModel? category, Color color, int providerCount) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
+      ),
+      child: Column(
+        children: [
+          const Icon(Icons.category, size: 64, color: Colors.white),
+          const SizedBox(height: 16),
+          Text(
+            category?.name ?? 'Category',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '$providerCount providers available',
+            style: const TextStyle(color: Colors.white70),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color parseColor(String? colorText) {
+    if (colorText == null || colorText.isEmpty) return Colors.blue;
+
     try {
-      final hex = colorStr.replaceAll('#', '');
+      final hex = colorText.replaceAll('#', '');
       if (hex.length == 6) {
         return Color(int.parse('0xFF$hex'));
       }
-    } catch (_) {}
+    } catch (_) {
+      return Colors.blue;
+    }
+
     return Colors.blue;
   }
 }
+

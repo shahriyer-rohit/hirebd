@@ -1,9 +1,9 @@
+
 import 'package:flutter/material.dart';
 
-/// Reusable button for social login options
 class SocialLoginButton extends StatelessWidget {
   final String text;
-  final String iconAsset; // Path to asset icon or use IconData if preferred
+  final String iconAsset;
   final VoidCallback onPressed;
   final Color? backgroundColor;
   final Color? textColor;
@@ -58,3 +58,4 @@ class SocialLoginButton extends StatelessWidget {
     );
   }
 }
+

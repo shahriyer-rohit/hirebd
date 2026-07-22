@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:hire_bd/models/category_model.dart';
 import 'package:hire_bd/models/job_model.dart';
+import 'package:hire_bd/utils/sample_data.dart';
 
-/// Post Job page with form for creating job postings.
-/// Jobs are stored in-memory for now (can be persisted later).
 class PostJobPage extends StatefulWidget {
-  const PostJobPage({Key? key}) : super(key: key);
+  const PostJobPage({super.key});
 
   @override
   State<PostJobPage> createState() => _PostJobPageState();
@@ -16,21 +16,15 @@ class _PostJobPageState extends State<PostJobPage> {
   final _descriptionController = TextEditingController();
   final _locationController = TextEditingController();
 
-  String? categoryId;
-  String? categoryName;
+  CategoryModel? selectedCategory;
   DateTime? selectedDate;
-
-  // In-memory job storage (replace with Hive or backend later)
-  static final List<JobModel> _jobs = [];
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final args =
-        ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-    if (args != null) {
-      categoryId = args['categoryId'] as String?;
-      categoryName = args['categoryName'] as String?;
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args is CategoryModel) {
+      selectedCategory = args;
     }
   }
 
@@ -66,30 +60,26 @@ class _PostJobPageState extends State<PostJobPage> {
       return;
     }
 
-    // Create job
-      final job = JobModel(
-        id: DateTime.now().microsecondsSinceEpoch.toString(),
+    final job = JobModel(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
       title: _titleController.text.trim(),
       description: _descriptionController.text.trim(),
-      categoryId: categoryId ?? '',
+      categoryId: selectedCategory?.id ?? '',
       location: _locationController.text.trim(),
       preferredDate: selectedDate!.toIso8601String(),
-      userId: 'current_user_id', // Replace with actual user ID
-      status: 'open',
+      userId: currentUser.id,
+      status: 'pending',
     );
 
-    // Store job in memory
-    _jobs.add(job);
+    jobs.add(job);
 
-    // Show success message
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Job posted successfully! Total jobs: ${_jobs.length}'),
+        content: Text('Job posted successfully! Total jobs: ${jobs.length}'),
         backgroundColor: Colors.green,
       ),
     );
 
-    // Navigate back
     Navigator.of(context).pop();
   }
 
@@ -122,8 +112,7 @@ class _PostJobPageState extends State<PostJobPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Category info
-              if (categoryName != null)
+              if (selectedCategory != null)
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -135,7 +124,7 @@ class _PostJobPageState extends State<PostJobPage> {
                       const Icon(Icons.category, color: Color(0xFF2575FC)),
                       const SizedBox(width: 12),
                       Text(
-                        'Category: $categoryName',
+                        'Category: ${selectedCategory!.name}',
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -146,7 +135,6 @@ class _PostJobPageState extends State<PostJobPage> {
                 ),
               const SizedBox(height: 24),
 
-              // Job Title
               const Text(
                 'Job Title',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -172,7 +160,6 @@ class _PostJobPageState extends State<PostJobPage> {
               ),
               const SizedBox(height: 20),
 
-              // Description
               const Text(
                 'Description',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -200,7 +187,6 @@ class _PostJobPageState extends State<PostJobPage> {
               ),
               const SizedBox(height: 20),
 
-              // Location
               const Text(
                 'Location',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -227,7 +213,6 @@ class _PostJobPageState extends State<PostJobPage> {
               ),
               const SizedBox(height: 20),
 
-              // Preferred Date
               const Text(
                 'Preferred Date',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -265,7 +250,6 @@ class _PostJobPageState extends State<PostJobPage> {
               ),
               const SizedBox(height: 32),
 
-              // Submit Button
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -294,3 +278,4 @@ class _PostJobPageState extends State<PostJobPage> {
     );
   }
 }
+

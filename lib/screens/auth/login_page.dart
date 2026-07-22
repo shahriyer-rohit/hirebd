@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hire_bd/services/storage_service.dart';
-import 'package:hire_bd/models/user_model.dart';
+import 'package:hire_bd/utils/sample_data.dart';
 import '../../widgets/social_login_button.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -24,55 +22,38 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  Future<void> _handleLogin() async {
+  void _handleLogin() {
     if (_formKey.currentState?.validate() ?? false) {
       setState(() => _isLoading = true);
 
-      try {
-        final contact = _phoneCtrl.text.trim();
-        final pass = _passwordCtrl.text;
-        final user = await StorageService.validateLogin(contact, pass);
+      final contact = _phoneCtrl.text.trim();
+      final password = _passwordCtrl.text;
 
-        if (!mounted) return;
-
-        if (user != null) {
-          await _saveSession(user.id);
-          if (!mounted) return;
-          Navigator.of(
-            context,
-          ).pushNamedAndRemoveUntil('/home', (route) => false);
-        } else {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('Invalid credentials')));
+      for (final user in users) {
+        if (user.contact == contact && user.password == password) {
+          currentUser = user;
+          Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false);
+          return;
         }
-      } finally {
-        if (mounted) setState(() => _isLoading = false);
       }
+
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid credentials')),
+      );
     }
   }
 
   Future<void> _handleSocialLogin(String provider) async {
     setState(() => _isLoading = true);
 
-    // Simulate network delay
     await Future.delayed(const Duration(seconds: 1));
 
-    // Create demo user for social login
-    final demoUser = UserModel(
-      id: 'demo_${provider.toLowerCase()}_user',
-      name: 'Demo ${provider} User',
-      contact: 'demo@${provider.toLowerCase()}.com',
-      password: '', // No password for social login
-      role: 'user',
-      userType: 'Service Seeker',
-      location: 'Dhaka, Bangladesh',
-      bio: 'Logged in via $provider (Demo)',
-    );
-
-    // Save user to local storage and session
-    await StorageService.saveCurrentUser(demoUser);
-    await _saveSession(demoUser.id);
+    currentUser = users.first;
+    currentUser = currentUser
+      ..name = 'Demo $provider User'
+      ..contact = 'demo@${provider.toLowerCase()}.com'
+      ..bio = 'Logged in via $provider (Demo)';
 
     if (!mounted) return;
 
@@ -88,11 +69,6 @@ class _LoginPageState extends State<LoginPage> {
     if (mounted) setState(() => _isLoading = false);
   }
 
-  Future<void> _saveSession(String userId) async {
-    final sp = await SharedPreferences.getInstance();
-    await sp.setBool('loggedIn', true);
-    await sp.setString('userId', userId);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +88,6 @@ class _LoginPageState extends State<LoginPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 16),
-              // Header
               const Text(
                 'Welcome Back',
                 style: TextStyle(
@@ -128,7 +103,6 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 32),
 
-              // Email/Phone Input
               TextFormField(
                 controller: _phoneCtrl,
                 keyboardType: TextInputType.emailAddress,
@@ -146,7 +120,6 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 16),
 
-              // Password Input
               TextFormField(
                 controller: _passwordCtrl,
                 obscureText: true,
@@ -164,7 +137,6 @@ class _LoginPageState extends State<LoginPage> {
                     (v == null || v.isEmpty) ? 'Password required' : null,
               ),
 
-              // Forgot Password link (optional, for visual completeness)
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
@@ -175,7 +147,6 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 16),
 
-              // Login Button
               SizedBox(
                 height: 50,
                 child: ElevatedButton(
@@ -209,7 +180,6 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 32),
 
-              // Divider
               Row(
                 children: [
                   Expanded(child: Divider(color: Colors.grey.shade300)),
@@ -229,14 +199,12 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 24),
 
-              // Social Login Buttons
               SocialLoginButton(
                 text: 'Continue with Google',
                 onPressed: _isLoading
                     ? () {}
                     : () => _handleSocialLogin('Google'),
-                iconData: Icons.g_mobiledata, // Fallback icon
-                // In a real app, use SvgPicture.asset('assets/icons/google.svg')
+                iconData: Icons.g_mobiledata,
                 textColor: Colors.black87,
               ),
 
@@ -260,7 +228,6 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 24),
 
-              // Footer
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -285,7 +252,6 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 16),
 
-              // Demo Skip
               Center(
                 child: TextButton(
                   onPressed: _isLoading
@@ -304,3 +270,4 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 }
+

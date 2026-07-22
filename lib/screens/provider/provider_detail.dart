@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:hire_bd/models/provider_model.dart';
 import '../../widgets/asset_image.dart';
+import '../../widgets/skeleton_loader.dart';
 
- 
-/// Shows provider profile, ratings, experience, and action buttons.
 class ProviderDetailPage extends StatefulWidget {
   const ProviderDetailPage({super.key});
 
@@ -12,17 +11,6 @@ class ProviderDetailPage extends StatefulWidget {
 }
 
 class _ProviderDetailPageState extends State<ProviderDetailPage> {
-  ProviderModel? provider;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final arg = ModalRoute.of(context)?.settings.arguments;
-    if (arg is Map) {
-      provider = ProviderModel.fromMap(arg);
-    }
-  }
-
   void _showActionFeedback(String action) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -34,20 +22,33 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = ModalRoute.of(context)?.settings.arguments as ProviderModel?;
+
     if (provider == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Provider Details')),
-        body: Center(
+        body: Padding(
+          padding: const EdgeInsets.all(16),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.error_outline, size: 60, color: Colors.grey),
-              const SizedBox(height: 16),
-              const Text('Provider not found'),
+              const SizedBox(height: 8),
+              const SkeletonLoader(height: 16, width: 180),
+              const SizedBox(height: 12),
+              const SkeletonLoader(height: 20, width: 140),
               const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Go Back'),
+              const SkeletonLoader(height: 150, width: double.infinity, borderRadius: BorderRadius.all(Radius.circular(12))),
+              const SizedBox(height: 24),
+              const SkeletonLoader(height: 16, width: double.infinity),
+              const SizedBox(height: 8),
+              const SkeletonLoader(height: 16, width: double.infinity),
+              const Spacer(),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Go Back'),
+                ),
               ),
             ],
           ),
@@ -55,11 +56,12 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
       );
     }
 
+    final p = provider;
+
     return Scaffold(
       backgroundColor: Colors.grey.shade50,
       body: CustomScrollView(
         slivers: [
-          // App bar with gradient
           SliverAppBar(
             expandedHeight: 200,
             pinned: true,
@@ -77,18 +79,16 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const SizedBox(height: 40),
-                    // Provider image
                     Hero(
-                      tag: 'provider_${provider!.id}',
+                      tag: 'provider_${p.id}',
                       child: Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white, width: 4),
                         ),
                         child: RobustImage(
-                          assetPath:
-                              'assets/images/providers/${provider!.id}.jpg',
-                          fallbackQuery: '${provider!.name} portrait',
+                            assetPath: 'assets/images/providers/${p.id}.jpg',
+                            fallbackQuery: '${p.name} portrait',
                           width: 100,
                           height: 100,
                           borderRadius: 50,
@@ -104,25 +104,23 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
               onPressed: () => Navigator.pop(context),
             ),
           ),
-          // Content
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Name and verified badge
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        provider!.name,
+                        p.name,
                         style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      if (provider!.isVerified) ...[
+                      if (p.isVerified) ...[
                         const SizedBox(width: 8),
                         const Icon(
                           Icons.verified,
@@ -133,10 +131,9 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  // Service name
-                  Center(
+                      Center(
                     child: Text(
-                      provider!.serviceName,
+                      p.serviceName,
                       style: TextStyle(
                         fontSize: 16,
                         color: Colors.grey.shade600,
@@ -145,7 +142,6 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Info cards
                   Row(
                     children: [
                       Expanded(
@@ -153,7 +149,7 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
                           icon: Icons.star_rounded,
                           iconColor: Colors.amber.shade700,
                           title: 'Rating',
-                          value: provider!.rating.toStringAsFixed(1),
+                          value: p.rating.toStringAsFixed(1),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -162,7 +158,7 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
                           icon: Icons.work_outline,
                           iconColor: Colors.blue,
                           title: 'Experience',
-                          value: provider!.experience ?? '2+ Years',
+                          value: p.experience ?? '2+ Years',
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -171,7 +167,7 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
                           icon: Icons.check_circle_outline,
                           iconColor: Colors.purple,
                           title: 'Jobs Done',
-                          value: '45+', // Mock value
+                          value: '45+',
                         ),
                       ),
                     ],
@@ -179,13 +175,13 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      if (provider!.age != null) ...[
+                      if (p.age != null) ...[
                         Expanded(
                           child: _buildInfoCard(
                             icon: Icons.person_outline,
                             iconColor: Colors.orange,
                             title: 'Age',
-                            value: '${provider!.age} Yrs',
+                            value: '${p.age} Yrs',
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -195,7 +191,7 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
                           icon: Icons.location_on,
                           iconColor: Colors.red,
                           title: 'Location',
-                          value: provider!.location,
+                          value: p.location,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -204,14 +200,13 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
                           icon: Icons.attach_money,
                           iconColor: Colors.green,
                           title: 'Starting',
-                          value: '৳${provider!.startingPrice.toInt()}',
+                          value: '৳${p.startingPrice.toInt()}',
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 32),
 
-                  // About Provider Section
                   const Text(
                     'About Provider',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -228,15 +223,15 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          provider!.shortBio ??
-                              'Professional ${provider!.serviceName} with years of experience in delivering high-quality service. Dedicated to customer satisfaction and timely completion of tasks.',
+                            p.shortBio ??
+                              'Professional ${p.serviceName} with years of experience in delivering high-quality service. Dedicated to customer satisfaction and timely completion of tasks.',
                           style: TextStyle(
                             color: Colors.grey.shade800,
                             height: 1.5,
                           ),
                         ),
                         const SizedBox(height: 16),
-                        if (provider!.professionalExperience != null) ...[
+                          if (p.professionalExperience != null) ...[
                           const Divider(),
                           const SizedBox(height: 12),
                           const Text(
@@ -248,7 +243,7 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            provider!.professionalExperience!,
+                            p.professionalExperience!,
                             style: TextStyle(
                               color: Colors.grey.shade700,
                               fontSize: 13,
@@ -261,7 +256,6 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
                   ),
                   const SizedBox(height: 32),
 
-                  // Action buttons
                   const Text(
                     'Contact Provider',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -294,9 +288,7 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
                     height: 50,
                     child: ElevatedButton(
                       onPressed: () {
-                        Navigator.of(
-                          context,
-                        ).pushNamed('/booking', arguments: provider!.toMap());
+                        Navigator.of(context).pushNamed('/booking', arguments: p);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF2575FC),
@@ -337,7 +329,7 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withAlpha(13),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -374,7 +366,7 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withAlpha(26),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: color, width: 1.5),
         ),
@@ -397,3 +389,4 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
     );
   }
 }
+

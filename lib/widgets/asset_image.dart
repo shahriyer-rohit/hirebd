@@ -1,9 +1,8 @@
+
 import 'dart:convert';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Singleton to manage asset manifest caching - loads once at app start
 class AssetManifestCache {
   static final AssetManifestCache _instance = AssetManifestCache._internal();
   factory AssetManifestCache() => _instance;
@@ -12,7 +11,6 @@ class AssetManifestCache {
   Set<String>? _assetPaths;
   bool _isLoading = false;
 
-  /// Call this once at app startup (e.g., in main.dart before runApp)
   static Future<void> preload() async {
     await _instance._loadManifest();
   }
@@ -30,20 +28,16 @@ class AssetManifestCache {
     _isLoading = false;
   }
 
-  /// Synchronous check - returns false if manifest not loaded yet
   bool hasAsset(String? path) {
     if (path == null || path.isEmpty) return false;
     return _assetPaths?.contains(path) ?? false;
   }
 }
 
-// Transparent 1x1 PNG - decoded once, reused everywhere
-final Uint8List kTransparentImage = base64Decode(
+final kTransparentImage = base64Decode(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
 );
 
-/// Optimized image widget - NO async checks, instant rendering
-/// Uses synchronous asset check with preloaded manifest cache.
 class RobustImage extends StatelessWidget {
   final String? assetPath;
   final String fallbackQuery;
@@ -71,11 +65,9 @@ class RobustImage extends StatelessWidget {
   }
 
   Widget _buildImage() {
-    // Synchronous check - no setState, no rebuild delay
     final hasLocalAsset = AssetManifestCache().hasAsset(assetPath);
 
     if (hasLocalAsset) {
-      // Local asset - use Image.asset with error fallback
       return Image.asset(
         assetPath!,
         width: width,
@@ -83,7 +75,7 @@ class RobustImage extends StatelessWidget {
         fit: fit,
         cacheWidth: width != null ? (width! * 2).toInt() : null,
         cacheHeight: height != null ? (height! * 2).toInt() : null,
-        errorBuilder: (_, __, ___) => _buildNetworkImage(),
+        errorBuilder: (context, error, stackTrace) => _buildNetworkImage(),
       );
     }
 
@@ -127,7 +119,7 @@ class RobustImage extends StatelessWidget {
           ),
         );
       },
-      errorBuilder: (_, __, ___) => _buildErrorFallback(),
+      errorBuilder: (context, error, stackTrace) => _buildErrorFallback(),
     );
   }
 
@@ -160,3 +152,4 @@ class RobustImage extends StatelessWidget {
     );
   }
 }
+

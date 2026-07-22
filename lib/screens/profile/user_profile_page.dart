@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:hire_bd/models/user_model.dart';
-import 'package:hire_bd/services/storage_service.dart';
+import 'package:hire_bd/utils/sample_data.dart';
 import '../../widgets/profile_header.dart';
 
-/// User profile page with view and edit modes
 class UserProfilePage extends StatefulWidget {
   const UserProfilePage({Key? key}) : super(key: key);
 
@@ -29,14 +28,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
   }
 
   void _loadUserProfile() {
-    _currentUser = StorageService.getCurrentUser();
-    if (_currentUser != null) {
-      _nameController.text = _currentUser!.name;
-      _phoneController.text = _currentUser!.contact;
-      _locationController.text = _currentUser!.location ?? '';
-      _bioController.text = _currentUser!.bio ?? '';
-      _selectedUserType = _currentUser!.userType ?? 'Service Seeker';
-    }
+    _currentUser = currentUser;
+    _nameController.text = _currentUser!.name;
+    _phoneController.text = _currentUser!.contact;
+    _locationController.text = _currentUser!.location ?? '';
+    _bioController.text = _currentUser!.bio ?? '';
+    _selectedUserType = _currentUser!.userType ?? 'Service Seeker';
     setState(() {});
   }
 
@@ -52,19 +49,16 @@ class _UserProfilePageState extends State<UserProfilePage> {
   Future<void> _saveProfile() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final updatedUser = _currentUser!.copyWith(
-      name: _nameController.text.trim(),
-      contact: _phoneController.text.trim(),
-      location: _locationController.text.trim(),
-      userType: _selectedUserType,
-      bio: _bioController.text.trim(),
-    );
-
-    await StorageService.saveCurrentUser(updatedUser);
+    _currentUser!
+      ..name = _nameController.text.trim()
+      ..contact = _phoneController.text.trim()
+      ..location = _locationController.text.trim()
+      ..userType = _selectedUserType
+      ..bio = _bioController.text.trim();
 
     if (mounted) {
       setState(() {
-        _currentUser = updatedUser;
+        currentUser = _currentUser!;
         _isEditMode = false;
       });
 
@@ -111,7 +105,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
           : SingleChildScrollView(
               child: Column(
                 children: [
-                  // Profile Header
                   ProfileHeader(
                     name: _currentUser!.name,
                     subtitle: _currentUser!.userType ?? 'Service Seeker',
@@ -121,7 +114,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Profile Form
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Form(
@@ -129,7 +121,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Full Name
                           _buildSectionTitle('Full Name'),
                           const SizedBox(height: 8),
                           _buildTextField(
@@ -146,7 +137,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
                           ),
                           const SizedBox(height: 20),
 
-                          // Phone Number
                           _buildSectionTitle('Phone Number'),
                           const SizedBox(height: 8),
                           _buildTextField(
@@ -164,7 +154,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
                           ),
                           const SizedBox(height: 20),
 
-                          // Location
                           _buildSectionTitle('Location'),
                           const SizedBox(height: 8),
                           _buildTextField(
@@ -175,7 +164,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
                           ),
                           const SizedBox(height: 20),
 
-                          // User Type
                           _buildSectionTitle('User Type'),
                           const SizedBox(height: 8),
                           Container(
@@ -213,7 +201,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
                           ),
                           const SizedBox(height: 20),
 
-                          // Bio
                           _buildSectionTitle('Bio (Optional)'),
                           const SizedBox(height: 8),
                           _buildTextField(
@@ -225,7 +212,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
                           ),
                           const SizedBox(height: 32),
 
-                          // Action Buttons
                           if (_isEditMode)
                             Row(
                               children: [
@@ -316,3 +302,4 @@ class _UserProfilePageState extends State<UserProfilePage> {
     );
   }
 }
+

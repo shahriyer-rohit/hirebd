@@ -1,6 +1,4 @@
-﻿import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'bindings/app_binding.dart';
+import 'package:flutter/material.dart';
 import 'core/theme.dart';
 import 'screens/auth/login_page.dart';
 import 'screens/auth/signup_page.dart';
@@ -18,7 +16,6 @@ import 'widgets/asset_image.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Preload asset manifest for instant image rendering
   await AssetManifestCache.preload();
   runApp(const DailyFixApp());
 }
@@ -28,26 +25,67 @@ class DailyFixApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
+    return MaterialApp(
       title: 'DailyFix Pro',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      initialBinding: AppBinding(),
       initialRoute: '/login',
-      getPages: [
-        GetPage(name: '/login', page: () => const LoginPage()),
-        GetPage(name: '/signup', page: () => const SignupPage()),
-        GetPage(name: '/home', page: () => const HomePage()),
-        GetPage(name: '/provider', page: () => const ProviderDetailPage()),
-        GetPage(name: '/services', page: () => const ServiceListScreen()),
-        GetPage(name: '/service-specification', page: () => const ServiceSpecificationPage()),
-        GetPage(name: '/category-detail', page: () => const CategoryDetailPage()),
-        GetPage(name: '/post-job', page: () => const PostJobPage()),
-        GetPage(name: '/booking', page: () => const BookingPage()),
-        GetPage(name: '/profile', page: () => const UserProfilePage()),
-        GetPage(name: '/my-jobs', page: () => const MyJobsPage()),
-        GetPage(name: '/job-detail', page: () => const JobDetailPage()),
-      ],
+      onGenerateRoute: buildRoute,
     );
   }
+
+  Route<dynamic> buildRoute(RouteSettings settings) {
+    final page = getPage(settings.name ?? '/login');
+
+    return PageRouteBuilder(
+      settings: settings,
+      pageBuilder: (context, animation, secondaryAnimation) => page,
+      transitionDuration: const Duration(milliseconds: 260),
+      reverseTransitionDuration: const Duration(milliseconds: 220),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final fade = CurvedAnimation(parent: animation, curve: Curves.easeInOut);
+        final slide = Tween<Offset>(
+          begin: const Offset(0.08, 0),
+          end: Offset.zero,
+        ).animate(animation);
+
+        return FadeTransition(
+          opacity: fade,
+          child: SlideTransition(position: slide, child: child),
+        );
+      },
+    );
+  }
+
+  Widget getPage(String name) {
+    switch (name) {
+      case '/login':
+        return const LoginPage();
+      case '/signup':
+        return const SignupPage();
+      case '/home':
+        return const HomePage();
+      case '/provider':
+        return const ProviderDetailPage();
+      case '/services':
+        return const ServiceListScreen();
+      case '/service-specification':
+        return const ServiceSpecificationPage();
+      case '/category-detail':
+        return const CategoryDetailPage();
+      case '/post-job':
+        return const PostJobPage();
+      case '/booking':
+        return const BookingPage();
+      case '/profile':
+        return const UserProfilePage();
+      case '/my-jobs':
+        return const MyJobsPage();
+      case '/job-detail':
+        return const JobDetailPage();
+      default:
+        return const LoginPage();
+    }
+  }
 }
+

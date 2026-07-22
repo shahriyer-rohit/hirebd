@@ -1,6 +1,6 @@
+
 import 'package:flutter/material.dart';
 
-/// Reusable profile header widget with avatar and basic info
 class ProfileHeader extends StatelessWidget {
   final String name;
   final String? subtitle;
@@ -28,7 +28,6 @@ class ProfileHeader extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // Avatar
           Stack(
             children: [
               Container(
@@ -69,7 +68,6 @@ class ProfileHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          // Name
           Text(
             name,
             style: const TextStyle(
@@ -90,3 +88,4 @@ class ProfileHeader extends StatelessWidget {
     );
   }
 }
+

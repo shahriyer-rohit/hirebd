@@ -1,8 +1,8 @@
+
 import 'package:flutter/material.dart';
 import 'package:hire_bd/models/job_model.dart';
 import 'package:hire_bd/models/category_model.dart';
 
-/// Reusable job card widget with status badges and action buttons
 class JobCard extends StatelessWidget {
   final JobModel job;
   final CategoryModel? category;
@@ -64,7 +64,7 @@ class JobCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withAlpha(13),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -80,7 +80,6 @@ class JobCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header: Title and Status Badge
                 Row(
                   children: [
                     Expanded(
@@ -98,7 +97,7 @@ class JobCard extends StatelessWidget {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.1),
+                        color: statusColor.withAlpha(26),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -114,7 +113,6 @@ class JobCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
 
-                // Category
                 if (category != null)
                   Row(
                     children: [
@@ -135,7 +133,6 @@ class JobCard extends StatelessWidget {
                   ),
                 const SizedBox(height: 8),
 
-                // Location
                 Row(
                   children: [
                     Icon(
@@ -155,7 +152,6 @@ class JobCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
 
-                // Posted Date
                 Row(
                   children: [
                     Icon(
@@ -174,7 +170,6 @@ class JobCard extends StatelessWidget {
                   ],
                 ),
 
-                // Provider Info (for accepted jobs)
                 if (job.status == 'accepted' && providerName != null) ...[
                   const SizedBox(height: 12),
                   const Divider(),
@@ -220,13 +215,12 @@ class JobCard extends StatelessWidget {
                   ),
                 ],
 
-                // No provider message (for pending jobs)
                 if (job.status == 'pending') ...[
                   const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.orange.withOpacity(0.1),
+                      color: Colors.orange.withAlpha(26),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
@@ -251,11 +245,9 @@ class JobCard extends StatelessWidget {
                   ),
                 ],
 
-                // Action Buttons
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    // Edit button (for pending jobs)
                     if (job.status == 'pending' && onEdit != null)
                       Expanded(
                         child: OutlinedButton.icon(
@@ -271,7 +263,6 @@ class JobCard extends StatelessWidget {
                         onEdit != null &&
                         onDelete != null)
                       const SizedBox(width: 8),
-                    // Delete button (for pending jobs)
                     if (job.status == 'pending' && onDelete != null)
                       Expanded(
                         child: OutlinedButton.icon(
@@ -291,7 +282,6 @@ class JobCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                    // Contact button (for accepted jobs)
                     if (job.status == 'accepted' && onContact != null)
                       Expanded(
                         child: ElevatedButton.icon(
@@ -309,7 +299,6 @@ class JobCard extends StatelessWidget {
                         onContact != null &&
                         onComplete != null)
                       const SizedBox(width: 8),
-                    // Complete button (for accepted jobs)
                     if (job.status == 'accepted' && onComplete != null)
                       Expanded(
                         child: ElevatedButton.icon(
@@ -348,3 +337,4 @@ class JobCard extends StatelessWidget {
     }
   }
 }
+
